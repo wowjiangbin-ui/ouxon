@@ -1,0 +1,301 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>墙纸用量计算器 - 欧星墙纸提供</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        neutral: '#F3F4F6',
+                        dark: '#1F2937'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+            }
+            .btn-hover {
+                @apply hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+    <div class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- 页面标题 -->
+        <header class="text-center mb-10">
+            <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-primary mb-2">墙纸用量计算器</h1>
+            <p class="text-accent font-medium mb-3">欧星墙纸提供</p>
+            <p class="text-gray-600 max-w-2xl mx-auto">快速计算您所需的墙纸总量，支持多个墙面的用量计算，自动按照墙纸宽度进行精确估算</p>
+        </header>
+        
+        <main class="bg-white rounded-xl p-6 md:p-8 card-shadow">
+            <!-- 墙纸宽度选择 -->
+            <div class="mb-8">
+                <label class="block text-lg font-medium text-gray-700 mb-3">选择墙纸宽度 (厘米)</label>
+                <div class="flex flex-wrap gap-4">
+                    <label class="wallpaper-width-option cursor-pointer">
+                        <input type="radio" name="width" value="45" class="hidden peer" checked="">
+                        <div class="border-2 rounded-lg px-6 py-3 text-center peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                            <span class="font-medium">45 cm</span>
+                        </div>
+                    </label>
+                    <label class="wallpaper-width-option cursor-pointer">
+                        <input type="radio" name="width" value="60" class="hidden peer">
+                        <div class="border-2 rounded-lg px-6 py-3 text-center peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                            <span class="font-medium">60 cm</span>
+                        </div>
+                    </label>
+                    <label class="wallpaper-width-option cursor-pointer">
+                        <input type="radio" name="width" value="90" class="hidden peer">
+                        <div class="border-2 rounded-lg px-6 py-3 text-center peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                            <span class="font-medium">90 cm</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- 墙面列表 -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-800">墙面信息</h2>
+                    <button id="add-wall" class="bg-primary text-white px-4 py-2 rounded-lg flex items-center btn-hover">
+                        <i class="fa fa-plus mr-2"></i> 添加墙面
+                    </button>
+                </div>
+                
+                <div id="walls-container">
+                    <!-- 初始墙面 -->
+                    <div class="wall-item bg-neutral rounded-lg p-4 mb-4 relative">
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="flex-1">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">墙面长度 (米)</label>
+                                <input type="number" step="0.01" min="0" class="wall-length w-full px-3 py-2 border border-gray-300 rounded-md input-focus" placeholder="例如: 4.5">
+                            </div>
+                            <div class="flex-1">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">墙面高度 (米)</label>
+                                <input type="number" step="0.01" min="0" class="wall-height w-full px-3 py-2 border border-gray-300 rounded-md input-focus" placeholder="例如: 2.8">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="button" class="remove-wall text-red-500 hover:text-red-700 p-2 opacity-70 hover:opacity-100 transition-opacity">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="wall-result mt-2 text-sm text-gray-600 hidden">
+                            所需墙纸: <span class="font-medium">0</span> 米
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 计算按钮 -->
+            <div class="text-center mb-8">
+                <button id="calculate" class="bg-secondary text-white px-8 py-3 rounded-lg text-lg font-medium btn-hover">
+                    <i class="fa fa-calculator mr-2"></i> 计算墙纸总量
+                </button>
+            </div>
+            
+            <!-- 计算结果 -->
+            <div id="result" class="hidden bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
+                <h3 class="text-xl font-semibold text-green-800 mb-2">计算结果</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex items-center">
+                        <div class="bg-green-100 p-3 rounded-full mr-4">
+                            <i class="fa fa-check-circle text-green-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">所需墙纸总长度</p>
+                            <p id="total-length" class="text-2xl font-bold text-green-700">0 米</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 p-3 rounded-full mr-4">
+                            <i class="fa fa-info-circle text-blue-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">选择的墙纸宽度</p>
+                            <p id="selected-width" class="text-2xl font-bold text-blue-700">45 厘米</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 计算说明 -->
+            <div class="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
+                <h4 class="font-medium text-gray-800 mb-2">计算方式说明</h4>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>每个墙面的用量 = (墙面长度 ÷ 墙纸宽度) 向上取整 × 墙面高度</li>
+                    <li>总用量 = 所有墙面用量之和，结果向上取整为整数</li>
+                    <li>单位说明：墙面长度和高度以米为单位，墙纸宽度以厘米为单位，结果以米为单位</li>
+                </ul>
+            </div>
+        </main>
+        
+        <footer class="mt-10 text-center text-gray-500 text-sm">
+            <p>© 2023 欧星墙纸提供 | 墙纸用量计算器</p>
+        </footer>
+    </div>
+
+    <script>
+        // 添加墙面
+        document.getElementById('add-wall').addEventListener('click', function() {
+            const wallsContainer = document.getElementById('walls-container');
+            const newWall = document.createElement('div');
+            newWall.className = 'wall-item bg-neutral rounded-lg p-4 mb-4 relative animate-fadeIn';
+            newWall.innerHTML = `
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">墙面长度 (米)</label>
+                        <input type="number" step="0.01" min="0" class="wall-length w-full px-3 py-2 border border-gray-300 rounded-md input-focus" placeholder="例如: 4.5">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">墙面高度 (米)</label>
+                        <input type="number" step="0.01" min="0" class="wall-height w-full px-3 py-2 border border-gray-300 rounded-md input-focus" placeholder="例如: 2.8">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="button" class="remove-wall text-red-500 hover:text-red-700 p-2 opacity-70 hover:opacity-100 transition-opacity">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="wall-result mt-2 text-sm text-gray-600 hidden">
+                    所需墙纸: <span class="font-medium">0</span> 米
+                </div>
+            `;
+            wallsContainer.appendChild(newWall);
+            
+            // 为新添加的墙面添加删除事件
+            newWall.querySelector('.remove-wall').addEventListener('click', function() {
+                if (document.querySelectorAll('.wall-item').length > 1) {
+                    newWall.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+                    setTimeout(() => newWall.remove(), 300);
+                } else {
+                    alert('至少保留一个墙面');
+                }
+            });
+            
+            // 自动聚焦到新添加的长度输入框
+            newWall.querySelector('.wall-length').focus();
+        });
+        
+        // 初始墙面的删除事件
+        document.querySelector('.remove-wall').addEventListener('click', function() {
+            alert('至少保留一个墙面');
+        });
+        
+        // 计算按钮事件
+        document.getElementById('calculate').addEventListener('click', function() {
+            // 获取选中的墙纸宽度
+            const selectedWidth = document.querySelector('input[name="width"]:checked').value;
+            const wallpaperWidth = parseFloat(selectedWidth) / 100; // 转换为米
+            
+            let totalLength = 0;
+            let isValid = true;
+            
+            // 计算每个墙面的用量
+            document.querySelectorAll('.wall-item').forEach(wall => {
+                const lengthInput = wall.querySelector('.wall-length');
+                const heightInput = wall.querySelector('.wall-height');
+                const resultElement = wall.querySelector('.wall-result span');
+                
+                const length = parseFloat(lengthInput.value);
+                const height = parseFloat(heightInput.value);
+                
+                // 验证输入
+                if (isNaN(length) || length <= 0) {
+                    lengthInput.classList.add('border-red-500');
+                    isValid = false;
+                    return;
+                } else {
+                    lengthInput.classList.remove('border-red-500');
+                }
+                
+                if (isNaN(height) || height <= 0) {
+                    heightInput.classList.add('border-red-500');
+                    isValid = false;
+                    return;
+                } else {
+                    heightInput.classList.remove('border-red-500');
+                }
+                
+                // 计算单个墙面的用量
+                // 墙面长度 ÷ 墙纸宽度，向上取整，再乘以高度
+                const strips = Math.ceil(length / wallpaperWidth);
+                const wallLength = strips * height;
+                
+                // 显示单个墙面的结果
+                wall.querySelector('.wall-result').classList.remove('hidden');
+                resultElement.textContent = wallLength.toFixed(2);
+                
+                // 累加到总长度
+                totalLength += wallLength;
+            });
+            
+            // 如果输入无效，不显示结果
+            if (!isValid) {
+                alert('请输入有效的墙面尺寸');
+                return;
+            }
+            
+            // 总长度向上取整
+            const totalLengthCeiled = Math.ceil(totalLength);
+            
+            // 显示总结果
+            document.getElementById('result').classList.remove('hidden');
+            document.getElementById('total-length').textContent = totalLengthCeiled + ' 米';
+            document.getElementById('selected-width').textContent = selectedWidth + ' 厘米';
+            
+            // 添加结果出现的动画
+            const resultElement = document.getElementById('result');
+            resultElement.classList.add('animate-pulse');
+            setTimeout(() => {
+                resultElement.classList.remove('animate-pulse');
+            }, 1000);
+        });
+        
+        // 监听墙纸宽度变化，更新显示
+        document.querySelectorAll('input[name="width"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const selectedWidth = this.value;
+                document.getElementById('selected-width').textContent = selectedWidth + ' 厘米';
+            });
+        });
+        
+        // 输入框实时验证
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('wall-length') || e.target.classList.contains('wall-height')) {
+                const value = parseFloat(e.target.value);
+                if (isNaN(value) || value <= 0) {
+                    e.target.classList.add('border-red-500');
+                } else {
+                    e.target.classList.remove('border-red-500');
+                }
+            }
+        });
+    </script>
+
+
+</body></html>
